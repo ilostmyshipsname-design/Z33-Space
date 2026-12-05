@@ -52,6 +52,9 @@ jobs:
           unzip -o /tmp/templates.tpz -d /tmp/tpl
           mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
 
+      - name: Import project
+        run: godot --headless --path . --import
+
       - name: Configure Android SDK paths
         run: |
           mkdir -p "$HOME/.config/godot"
@@ -62,9 +65,6 @@ jobs:
           export/android/java_sdk_path = "${JAVA_HOME}"
           EOF
 
-      - name: Import project
-        run: godot --headless --path . --import
-
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/android/debug.keystore
@@ -72,7 +72,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: z33space
         run: |
           mkdir -p build
-          godot --headless --path . --export-release "Android" build/Z33Space.apk
+          godot --headless --path . --verbose --export-release "Android" build/Z33Space.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
