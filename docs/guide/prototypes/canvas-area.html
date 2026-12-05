@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Canvas area — the ribbon and the tools</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#a8adb2;
+   font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;
+   -webkit-touch-callout:none}
+ #paper{position:absolute;background:#fbfaf6;border:1px solid #8f9499;box-sizing:border-box;
+   background-image:linear-gradient(#e7e5de 1px,transparent 1px),linear-gradient(90deg,#e7e5de 1px,transparent 1px);
+   background-size:5% 5%}
+ #paper .margin{position:absolute;inset:5%;border:1.5px dashed #7a95c9}
+ #ribbonBtn,#toolsBtn{position:absolute;left:0;top:0;width:56px;height:56px;box-sizing:border-box;
+   background:none;border:none;padding:0;display:flex;align-items:center;justify-content:center;
+   font-size:30px;z-index:30;color:#1d1d1f;touch-action:none;cursor:grab;
+   filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+ #ribbonBtn:active,#toolsBtn:active{cursor:grabbing}
+ .rb{width:56px;height:56px;box-sizing:border-box;background:none;border:none;padding:0;
+   display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:#1d1d1f;
+   filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+ #ribbon{position:absolute;width:56px;box-sizing:border-box;left:14px;top:76px;
+   display:flex;flex-direction:column;gap:10px;
+   transform:translateY(-140%);transition:transform .3s ease;z-index:25}
+ #ribbon.open{transform:translateY(0)}
+ .pop{position:absolute;left:68px;width:150px;height:190px;box-sizing:border-box;
+   border:2px dashed #5a5f63;border-radius:12px;background:rgba(253,252,249,.55);
+   opacity:0;transform:scale(.6);transform-origin:top left;transition:opacity .25s,transform .25s;
+   pointer-events:none;z-index:26}
+ .pop.open{opacity:1;transform:scale(1);pointer-events:auto}
+ .x{position:absolute;top:2px;right:2px;width:32px;height:32px;background:none;border:none;
+   padding:0;font-size:17px;line-height:1;color:#1d1d1f;cursor:pointer;z-index:3}
+ #toolsMenu .sec + .sec{border-top:2px solid #9aa0a5}
+ #penPop{top:0}
+ #eraserPop{top:66px}
+ #colourPage .x{position:absolute;top:10px;right:10px;width:44px;height:44px;font-size:22px}
+ #colourPage{position:fixed;inset:0;background:#9aa0a6;display:none;z-index:20;
+   align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;box-sizing:border-box;padding:20px}
+ #colourPage.open{display:flex}
+ #colourPage .c{width:84px;height:84px;border-radius:50%;border:2px dashed #4a4f57}
+ #toolsMenu{position:absolute;width:200px;box-sizing:border-box;background:#fdfcf9;border:1px solid #6d7276;
+   border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:26;display:none;overflow:hidden}
+ #toolsMenu.open{display:block}
+ .sec .row{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+   background:none;border:none;padding:14px;font-size:16px;color:#1d1d1f;font-family:inherit}
+ .sec .ar{transition:transform .25s;font-size:13px}
+ .sec.open .ar{transform:rotate(90deg)}
+ .sec .body{max-height:0;overflow:hidden;transition:max-height .25s}
+ .sec.open > .body{max-height:140px;border-top:1px dashed #b8bcbf}
+ .sec .sec .row{padding-left:30px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="paper"><div class="margin"></div></div>
+<div id="ribbon">
+  <button class="rb" data-m="pen" aria-label="Pen menu">✏️</button>
+  <button class="rb" data-m="eraser" aria-label="Eraser menu">🧽</button>
+  <button class="rb" data-m="colour" aria-label="Colour menu">🎨</button>
+  <div class="pop" id="penPop"><button class="x" aria-label="Close pen menu">✕</button></div>
+  <div class="pop" id="eraserPop"><button class="x" aria-label="Close eraser menu">✕</button></div>
+</div>
+<button id="ribbonBtn" aria-label="Ribbon menu">⋮</button>
+<button id="toolsBtn" aria-label="Tools menu">☰</button>
+<div id="toolsMenu">
+  <button class="x" aria-label="Close tools menu">✕</button>
+  <div class="sec" data-s="create">
+    <button class="row">Create <span class="ar">▸</span></button>
+    <div class="body"></div>
+  </div>
+  <div class="sec" data-s="edit">
+    <button class="row">Edit <span class="ar">▸</span></button>
+    <div class="body">
+      <div class="sec" data-s="layers">
+        <button class="row">Layers <span class="ar">▸</span></button>
+        <div class="body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="colourPage">
+  <button class="x" aria-label="Close colour page">✕</button>
+  <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+  <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+  <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+</div>
+<script>
+var KEY='ribbonpos.v1',KEY2='toolspos.v1';
+var paper=document.getElementById('paper');
+var btn=document.getElementById('ribbonBtn'),rib=document.getElementById('ribbon'),tools=document.getElementById('toolsBtn');
+var colourPage=document.getElementById('colourPage');
+var penPop=document.getElementById('penPop'),eraserPop=document.getElementById('eraserPop'),tm=document.getElementById('toolsMenu');
+var saved=null,saved2=null;
+try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){saved=null}
+try{saved2=JSON.parse(localStorage.getItem(KEY2)||'null')}catch(e){saved2=null}
+function layout(){
+  var size=Math.min(innerWidth,innerHeight)-24;
+  paper.style.width=size+'px';paper.style.height=size+'px';
+  paper.style.left=((innerWidth-size)/2)+'px';
+  paper.style.top=((innerHeight-size)/2)+'px';
+  var x=Math.max(6,Math.min(innerWidth-62,(saved?saved[0]*innerWidth:14)));
+  var y=Math.max(6,Math.min(innerHeight-62,(saved?saved[1]*innerHeight:14)));
+  btn.style.transform='translate('+x+'px,'+y+'px)';
+  btn._x=x;btn._y=y;
+  rib.style.left=x+'px';rib.style.top=(y+62)+'px';
+  var tx=Math.max(6,Math.min(innerWidth-62,(saved2?saved2[0]*innerWidth:innerWidth-70)));
+  var ty=Math.max(6,Math.min(innerHeight-62,(saved2?saved2[1]*innerHeight:innerHeight-70)));
+  tools.style.transform='translate('+tx+'px,'+ty+'px)';
+  tools._x=tx;tools._y=ty;
+}
+function save(el,k){
+  try{localStorage.setItem(k,JSON.stringify([el._x/innerWidth,el._y/innerHeight]))}catch(e){}
+}
+function drag(el,onMove){
+  var d=null;
+  el.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    el._moved=false;
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    d={x:e.clientX,y:e.clientY,ox:el._x,oy:el._y};
+  });
+  el.addEventListener('pointermove',function(e){
+    if(!d)return;
+    if(Math.abs(e.clientX-d.x)>8||Math.abs(e.clientY-d.y)>8)el._moved=true;
+    var x=Math.max(6,Math.min(innerWidth-62,d.ox+(e.clientX-d.x)));
+    var y=Math.max(6,Math.min(innerHeight-62,d.oy+(e.clientY-d.y)));
+    el.style.transform='translate('+x+'px,'+y+'px)';
+    el._x=x;el._y=y;
+    if(onMove)onMove(x,y);
+  });
+  function up(){if(d){save(el,el===btn?KEY:KEY2);d=null}}
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+}
+function wasDrag(el){if(el._moved){el._moved=false;return true}return false}
+drag(btn,function(x,y){if(rib.classList.contains('open')){rib.style.left=x+'px';rib.style.top=(y+62)+'px'}});
+drag(tools,function(x,y){if(tm.classList.contains('open'))placeToolsMenu()});
+btn.addEventListener('click',function(){
+  if(wasDrag(btn))return;
+  var opening=!rib.classList.contains('open');
+  rib.classList.toggle('open');
+  if(!opening){penPop.classList.remove('open');eraserPop.classList.remove('open')}
+});
+function placeToolsMenu(){
+  tm.style.left=Math.max(6,Math.min(innerWidth-212,tools._x))+'px';
+  tm.style.top=Math.max(6,tools._y-tm.offsetHeight-8)+'px';
+}
+tools.addEventListener('click',function(){
+  if(wasDrag(tools))return;
+  tm.classList.toggle('open');
+  if(tm.classList.contains('open')){
+    colourPage.classList.remove('open');
+    penPop.classList.remove('open');eraserPop.classList.remove('open');
+    placeToolsMenu();
+  }
+});
+[].forEach.call(document.querySelectorAll('.sec .row'),function(r){
+  r.addEventListener('click',function(){r.parentNode.classList.toggle('open');placeToolsMenu()});
+});
+[].forEach.call(document.querySelectorAll('.rb'),function(b){
+  b.addEventListener('click',function(){
+    var m=b.getAttribute('data-m');
+    if(m==='pen'){colourPage.classList.remove('open');penPop.classList.add('open');eraserPop.classList.remove('open');tm.classList.remove('open')}
+    else if(m==='eraser'){colourPage.classList.remove('open');eraserPop.classList.add('open');penPop.classList.remove('open');tm.classList.remove('open')}
+    else if(m==='colour'){colourPage.classList.add('open');penPop.classList.remove('open');eraserPop.classList.remove('open');tm.classList.remove('open')}
+  });
+});
+[].forEach.call(document.querySelectorAll('.x'),function(x){
+  x.addEventListener('click',function(e){
+    e.stopPropagation();
+    var p=x.parentNode;
+    if(p===colourPage)colourPage.classList.remove('open');
+    else p.classList.remove('open');
+    if(p===tm){[].forEach.call(document.querySelectorAll('#toolsMenu .sec'),function(s){s.classList.remove('open')})}
+  });
+});
+addEventListener('resize',layout);
+layout();
+</script>
+</body>
+</html>

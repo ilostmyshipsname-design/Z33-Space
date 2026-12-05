@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathematical shapes — reference sheet</title>
+<style>
+ html,body{margin:0;background:#efece4;color:#1d1d1f;
+   font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+ header{padding:18px 14px 6px}
+ header h1{font-size:19px;margin:0 0 4px}
+ header p{font-size:12.5px;margin:0;color:#5a5f63}
+ #detail{position:fixed;left:0;right:0;top:0;z-index:9;background:#fbfaf6;
+   border-bottom:2px solid #8f9499;box-shadow:0 6px 18px rgba(0,0,0,.25);
+   display:none;padding:12px 14px;box-sizing:border-box}
+ #detail.open{display:flex;align-items:center;gap:14px}
+ #detail svg{width:110px;height:110px;flex:none;background:#fff;border:1px solid #d8d5cd;border-radius:10px}
+ #detail .tx{flex:1;min-width:0}
+ #detail .nm{font-size:17px;font-weight:600;margin-bottom:4px}
+ #detail .ds{font-size:13px;color:#5a5f63;line-height:1.35}
+ #detail .x{position:absolute;top:2px;right:2px;width:36px;height:36px;background:none;
+   border:none;font-size:18px;color:#1d1d1f;cursor:pointer}
+ main{padding:6px 14px 40px}
+ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#5a5f63;
+   margin:22px 0 8px;border-bottom:1px solid #c9c5bb;padding-bottom:4px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+ .cell{background:#fbfaf6;border:1px solid #c9c5bb;border-radius:10px;padding:8px 4px 6px;
+   text-align:center;cursor:pointer}
+ .cell svg{width:64px;height:64px;display:block;margin:0 auto}
+ .cell .nm{font-size:10.5px;margin-top:4px;line-height:1.25;color:#1d1d1f}
+ svg *{stroke:#1d1d1f;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ svg .thin{stroke-width:1.5}
+ svg .dash{stroke-dasharray:4 4}
+ svg .dot{fill:#1d1d1f;stroke:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mathematical shapes — reference sheet</h1>
+  <p>For looking at only. Nothing on this sheet is in the app. Tap any shape to see it large.</p>
+</header>
+<div id="detail">
+  <button class="x" id="dx" aria-label="Close">✕</button>
+  <svg id="big" viewBox="0 0 100 100"></svg>
+  <div class="tx"><div class="nm" id="bnm"></div><div class="ds" id="bds"></div></div>
+</div>
+<main id="main"></main>
+<script>
+function poly(n,r){var s='',i,a;for(i=0;i<n;i++){a=-Math.PI/2+i*2*Math.PI/n;
+ s+=(50+r*Math.cos(a)).toFixed(1)+','+(52+r*Math.sin(a)).toFixed(1)+' ';}
+ return '<polygon points="'+s.trim()+'"/>';}
+function star(n,q){var s='',i,a,r;for(i=0;i<n*2;i++){a=-Math.PI/2+i*Math.PI/n;
+ r=i%2?q:40;s+=(50+r*Math.cos(a)).toFixed(1)+','+(52+r*Math.sin(a)).toFixed(1)+' ';}
+ return '<polygon points="'+s.trim()+'"/>';}
+function spiral(){var d='',i,a,r,cx=52,cy=52;for(i=0;i<=70;i++){a=i*0.16;
+ r=1.6*Math.pow(1.618,a/(Math.PI/2));if(r>34)break;
+ d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)+' ';}
+ return '<path d="'+d.trim()+'"/>';}
+var SH=[
+{g:'Triangles',l:[
+ {n:'Equilateral triangle',d:'Three equal sides, three 60° angles.',s:poly(3,38)},
+ {n:'Isosceles triangle',d:'Two equal sides, two equal angles.',s:'<path d="M50,16 L82,80 L18,80 Z"/>'},
+ {n:'Right-angled triangle',d:'One square corner — exactly 90°.',s:'<path d="M22,20 L22,80 L82,80 Z"/>'},
+ {n:'Scalene triangle',d:'Three different sides, three different angles.',s:'<path d="M20,26 L84,44 L38,82 Z"/>'},
+ {n:'Acute triangle',d:'Every angle under 90°.',s:'<path d="M50,16 L84,76 L20,74 Z"/>'},
+ {n:'Obtuse triangle',d:'One angle over 90°.',s:'<path d="M10,80 L26,52 L88,76 Z"/>'}
+]},
+{g:'Four sides',l:[
+ {n:'Square',d:'Four equal sides, four right angles.',s:poly(4,36)},
+ {n:'Rectangle',d:'Four right angles, opposite sides equal.',s:'<path d="M16,32 L84,32 L84,72 L16,72 Z"/>'},
+ {n:'Parallelogram',d:'Opposite sides parallel and equal.',s:'<path d="M26,32 L88,32 L74,72 L12,72 Z"/>'},
+ {n:'Rhombus',d:'Four equal sides, like a leaning square.',s:'<path d="M50,14 L86,52 L50,90 L14,52 Z"/>'},
+ {n:'Trapezoid',d:'One pair of opposite sides parallel.',s:'<path d="M30,32 L70,32 L88,72 L12,72 Z"/>'},
+ {n:'Kite',d:'Two pairs of neighbouring sides equal.',s:'<path d="M50,12 L78,46 L50,88 L22,46 Z"/>'}
+]},
+{g:'Regular polygons',l:[
+ {n:'Pentagon',d:'5 equal sides, 5 equal angles.',s:poly(5,38)},
+ {n:'Hexagon',d:'6 equal sides — the honeycomb shape.',s:poly(6,38)},
+ {n:'Heptagon',d:'7 equal sides.',s:poly(7,38)},
+ {n:'Octagon',d:'8 equal sides — the stop-sign shape.',s:poly(8,38)},
+ {n:'Nonagon',d:'9 equal sides.',s:poly(9,38)},
+ {n:'Decagon',d:'10 equal sides.',s:poly(10,38)},
+ {n:'Hendecagon',d:'11 equal sides.',s:poly(11,38)},
+ {n:'Dodecagon',d:'12 equal sides.',s:poly(12,38)}
+]},
+{g:'Stars',l:[
+ {n:'Four-point star',d:'Four points, long and short reaches alternating.',s:star(4,14)},
+ {n:'Five-point star',d:'The classic star — drawn in one line of five strokes.',s:star(5,16)},
+ {n:'Six-point star',d:'Two overlapping triangles: the hexagram.',s:star(6,21)},
+ {n:'Eight-point star',d:'Eight points, like a compass rose.',s:star(8,24)}
+]},
+{g:'Circles and round',l:[
+ {n:'Circle',d:'Every point the same distance from the centre.',s:'<circle cx="50" cy="52" r="36"/>'},
+ {n:'Ellipse',d:'A stretched circle — oval.',s:'<ellipse cx="50" cy="52" rx="38" ry="24"/>'},
+ {n:'Semicircle',d:'Half a circle, flat side and curved side.',s:'<path d="M14,52 A36,36 0 0 1 86,52 Z"/>'},
+ {n:'Quadrant',d:'A quarter of a circle.',s:'<path d="M50,52 L50,16 A36,36 0 0 1 86,52 Z"/>'},
+ {n:'Sector',d:'A slice of the circle — two radii and an arc.',s:'<path d="M50,52 L22.4,28.9 A36,36 0 0 1 77.6,28.9 Z"/>'},
+ {n:'Segment',d:'The piece between a chord and its arc.',s:'<path d="M16.1,40 A36,36 0 0 1 83.9,40 Z"/>'},
+ {n:'Ring (annulus)',d:'The area between two circles.',s:'<circle cx="50" cy="52" r="36"/><circle cx="50" cy="52" r="20"/>'},
+ {n:'Crescent',d:'The moon shape — two arcs meeting at points.',s:'<path d="M60,12 A40.7,40.7 0 1 0 60,92 A41.7,41.7 0 0 1 60,12 Z"/>'},
+ {n:'Lens (vesica piscis)',d:'Two equal circles overlapping — the leaf shape.',s:'<path d="M20,52 A38,38 0 0 1 80,52 A38,38 0 0 1 20,52 Z"/>'},
+ {n:'Radius',d:'A line from the centre to the edge.',s:'<circle cx="50" cy="52" r="36"/><path d="M50,52 L86,52" class="thin"/><circle cx="50" cy="52" r="2.5" class="dot"/>'},
+ {n:'Chord',d:'A straight line joining two points on the circle.',s:'<circle cx="50" cy="52" r="36"/><path d="M21.5,30 L78.5,30" class="thin"/>'},
+ {n:'Tangent',d:'A line that touches the circle at one point only.',s:'<circle cx="50" cy="52" r="36"/><path d="M14,16 L86,16" class="thin"/><circle cx="50" cy="16" r="2.5" class="dot"/>'}
+]},
+{g:'Curves',l:[
+ {n:'Golden spiral',d:'A spiral that widens by the golden ratio as it turns.',s:spiral()},
+ {n:'Sine wave',d:'The smooth up-and-down wave of rhythm and sound.',s:'<path d="M8,52 Q23,14 38,52 T68,52 T98,52"/>'},
+ {n:'Parabola',d:'The arch of a thrown stone — every point equidistant from a point and a line.',s:'<path d="M14,18 Q50,118 86,18"/><path d="M50,10 L50,84" class="dash thin"/>'}
+]},
+{g:'Angles',l:[
+ {n:'Acute angle',d:'Sharper than a square corner — under 90°.',s:'<path d="M26,72 L86,72 M26,72 L74,22"/><path d="M44,72 A18,18 0 0 0 38.5,59" class="thin"/><circle cx="26" cy="72" r="2.5" class="dot"/>'},
+ {n:'Right angle',d:'A square corner — exactly 90°.',s:'<path d="M26,72 L86,72 M26,72 L26,18"/><path d="M26,58 L40,58 L40,72" class="thin"/><circle cx="26" cy="72" r="2.5" class="dot"/>'},
+ {n:'Obtuse angle',d:'Wider than a square corner — over 90°.',s:'<path d="M26,72 L86,72 M26,72 L6,18"/><path d="M44,72 A18,18 0 0 0 19.8,55.1" class="thin"/><circle cx="26" cy="72" r="2.5" class="dot"/>'},
+ {n:'Straight angle',d:'Two rays in opposite directions — a straight line, 180°.',s:'<path d="M12,60 L88,60"/><path d="M64,60 A14,14 0 1 1 36,60" class="thin"/><circle cx="50" cy="60" r="2.5" class="dot"/>'},
+ {n:'Reflex angle',d:'The long way round — over 180°.',s:'<path d="M50,58 L90,58 M50,58 L50,14"/><path d="M68,58 A18,18 0 1 1 50,40" class="thin"/><circle cx="50" cy="58" r="2.5" class="dot"/>'}
+]},
+{g:'Lines',l:[
+ {n:'Parallel lines',d:'Same direction forever, never meeting.',s:'<path d="M12,38 L88,38 M12,66 L88,66"/>'},
+ {n:'Perpendicular lines',d:'Crossing at a square corner — 90°.',s:'<path d="M12,52 L88,52 M50,14 L50,90"/><path d="M50,42 L60,42 L60,52" class="thin"/>'},
+ {n:'Ray',d:'A start point, then straight on forever — one arrow end.',s:'<circle cx="16" cy="64" r="3" class="dot"/><path d="M16,64 L86,38 M88,38 L76,33 M88,38 L78,48"/>'},
+ {n:'Line segment',d:'A piece of line with two ends — here and there.',s:'<circle cx="16" cy="70" r="3" class="dot"/><circle cx="84" cy="30" r="3" class="dot"/><path d="M16,70 L84,30"/>'}
+]},
+{g:'Solid forms, drawn flat',l:[
+ {n:'Cube',d:'Six square faces — drawn here as two squares joined.',s:'<path d="M18,42 L58,42 L58,82 L18,82 Z M34,26 L74,26 L74,66 L34,66 Z M18,42 L34,26 M58,42 L74,26 M58,82 L74,66 M18,82 L34,66"/>'},
+ {n:'Cylinder',d:'A rolled sheet — circular top and bottom, straight sides.',s:'<ellipse cx="50" cy="26" rx="30" ry="10"/><path d="M20,26 L20,76 M80,26 L80,76 M20,76 A30,10 0 0 0 80,76"/>'},
+ {n:'Cone',d:'A circle narrowed to a point.',s:'<path d="M50,16 L20,74 M50,16 L80,74"/><ellipse cx="50" cy="74" rx="30" ry="10"/>'},
+ {n:'Sphere',d:'A ball — every point on its skin equidistant from the centre.',s:'<circle cx="50" cy="52" r="36"/><ellipse cx="50" cy="52" rx="36" ry="12" class="dash thin"/>'},
+ {n:'Pyramid',d:'A square base rising to one point.',s:'<path d="M48,18 L18,74 L58,74 Z M48,18 L78,84 M48,18 L38,84 M18,74 L38,84 L78,84 L58,74"/>'},
+ {n:'Torus (ring)',d:'A circle spun around into a doughnut.',s:'<ellipse cx="50" cy="52" rx="38" ry="24"/><ellipse cx="50" cy="52" rx="16" ry="9"/>'}
+]}];
+var main=document.getElementById('main'),SHs=[];
+SH.forEach(function(gr){
+ var h=document.createElement('h2');h.textContent=gr.g;main.appendChild(h);
+ var g=document.createElement('div');g.className='grid';main.appendChild(g);
+ gr.l.forEach(function(sh){
+  SHs.push(sh);
+  var c=document.createElement('div');c.className='cell';
+  c.innerHTML='<svg viewBox="0 0 100 100">'+sh.s+'</svg><div class="nm">'+sh.n+'</div>';
+  c.addEventListener('click',function(){show(sh)});
+  g.appendChild(c);
+ });
+});
+var det=document.getElementById('detail'),big=document.getElementById('big');
+function show(sh){
+ big.innerHTML=sh.s;
+ document.getElementById('bnm').textContent=sh.n;
+ document.getElementById('bds').textContent=sh.d;
+ det.classList.add('open');
+}
+document.getElementById('dx').addEventListener('click',function(){det.classList.remove('open')});
+</script>
+</body>
+</html>
